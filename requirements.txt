@@ -7,3 +7,4 @@ scikit-learn==1.7.1
 joblib>=1.4,<2
 openai>=1.70,<2
 twilio>=9.0,<10
+gunicorn
