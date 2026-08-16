@@ -1,0 +1,6 @@
+AIRIQ V2 dashboard update
+- Live rotating Earth
+- Voice Assistant
+- Compare 2 Cities with live API + ML prediction
+- Blue theme + theme switcher
+Open the /home/ page after starting the Django server.

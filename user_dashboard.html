@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Quality Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--bg1:#020617;--bg2:#061a3b;--panel:rgba(9,28,66,.78);--line:rgba(90,180,255,.20);--text:#eef7ff;--muted:#91acd0;--accent:#20bfff;--accent2:#426bff}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 70% 25%,rgba(0,140,255,.20),transparent 28%),linear-gradient(135deg,var(--bg1),var(--bg2));overflow-x:hidden}
+body.sky{--bg1:#031d3b;--bg2:#0a5da8;--panel:rgba(6,47,94,.76);--accent:#7ce7ff;--accent2:#1d8dff}
+body.deep{--bg1:#01030b;--bg2:#071438;--panel:rgba(3,16,45,.86);--accent:#38c7ff;--accent2:#5b62ff}
+.navbar{background:rgba(2,10,30,.74)!important;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.navbar-brand,.nav-link{color:#fff!important}.nav-link{opacity:.82}.nav-link:hover{opacity:1;color:var(--accent)!important}
+.theme-box{position:relative}.theme-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:white;border-radius:999px;padding:8px 13px;font-size:13px}.theme-menu{display:none;position:absolute;right:0;top:44px;background:#071a3d;border:1px solid var(--line);border-radius:14px;padding:8px;min-width:145px;z-index:20;box-shadow:0 18px 40px rgba(0,0,0,.4)}.theme-menu.show{display:block}.theme-menu button{width:100%;border:0;background:transparent;color:white;text-align:left;padding:9px 11px;border-radius:9px}.theme-menu button:hover{background:rgba(32,191,255,.14)}
+.hero{padding:38px 0 22px}.eyebrow{color:var(--accent);font-size:13px;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(32px,4vw,55px);font-weight:800;line-height:1.05;margin:7px 0}.hero p{color:var(--muted);max-width:570px}.glass{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:0 22px 55px rgba(0,0,0,.28);backdrop-filter:blur(16px)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:25px}.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:30px;margin-top:4px}.risk{color:#7de4ff}.good{color:#72e6a6}
+.globe-card{min-height:500px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}.globe-card:before{content:"";position:absolute;width:410px;height:410px;border-radius:50%;background:radial-gradient(circle,rgba(0,183,255,.18),transparent 66%);filter:blur(12px)}
+.earth-wrap{position:relative;width:min(420px,78vw);aspect-ratio:1;border-radius:50%;filter:drop-shadow(0 0 24px rgba(32,191,255,.6));z-index:2}.earth{width:100%;height:100%;border-radius:50%;background-image:url("{% static 'image/earth_texture.jpg' %}");background-size:auto 100%;background-repeat:repeat-x;background-position:0 50%;animation:spinEarth 18s linear infinite;box-shadow:inset -35px -20px 55px rgba(0,0,0,.48),inset 15px 12px 30px rgba(130,220,255,.16),0 0 0 2px rgba(85,200,255,.18);transform:rotate(-6deg)}
+.earth:after{content:"";position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.24),transparent 17%),radial-gradient(circle,transparent 58%,rgba(24,191,255,.35) 72%,rgba(24,191,255,0) 79%);pointer-events:none}.pin{position:absolute;right:18%;top:38%;width:13px;height:13px;background:#ff5470;border:3px solid #fff;border-radius:50%;box-shadow:0 0 18px #ff5470;z-index:4}.pin-label{position:absolute;right:2%;top:28%;background:rgba(2,14,38,.88);border:1px solid rgba(255,255,255,.14);padding:9px 12px;border-radius:12px;font-size:11px;z-index:4;color:#dff6ff}.aqi-bubble{position:absolute;right:3%;bottom:17%;width:70px;height:70px;border-radius:50%;background:#ffd52d;color:#182100;display:grid;place-items:center;font-size:25px;font-weight:800;box-shadow:0 0 28px rgba(255,213,45,.4);z-index:4}
+@keyframes spinEarth{from{background-position:0 50%}to{background-position:-100% 50%}}
+.globe-controls{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:5}.globe-controls button{border:1px solid var(--line);background:rgba(4,17,43,.78);color:white;border-radius:999px;padding:7px 13px;font-size:12px}
+.section-title{margin:30px 0 15px;font-size:18px}.mini-card{padding:20px;height:100%}.bar{height:8px;background:rgba(255,255,255,.09);border-radius:20px;overflow:hidden;margin-top:12px}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:20px}.footer-note{color:#6f8bb0;font-size:12px;text-align:center;padding:28px 0}
+@media(max-width:991px){.globe-card{margin-top:20px;min-height:440px}.navbar-nav{padding-top:10px}.theme-box{margin-top:10px}.pin-label{right:0}.aqi-bubble{right:0}}
+@media(max-width:575px){.hero{padding-top:25px}.stats{grid-template-columns:1fr}.globe-card{min-height:370px}.earth-wrap{width:300px}.globe-card:before{width:300px;height:300px}}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+<div class="container py-2">
+<a class="navbar-brand fw-bold" href="#">🌍 AirIndex</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+<div class="collapse navbar-collapse" id="nav">
+<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+<li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'manual_input' %}">Prediction</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'search_air_quality' %}">Search AQI</a></li>
+<li class="nav-item"><a class="nav-link" href="{% url 'chatbot' %}">AI Chatbot</a></li>
+<li class="nav-item theme-box ms-lg-2"><button class="theme-btn" onclick="toggleThemeMenu()">🎨 Theme</button><div class="theme-menu" id="themeMenu"><button onclick="setTheme('')">🔵 Ocean Blue</button><button onclick="setTheme('sky')">☁️ Sky Blue</button><button onclick="setTheme('deep')">🌌 Deep Blue</button></div></li>
+</ul>
+</div></div></nav>
+
+<main class="container">
+<section class="hero"><div class="row align-items-center g-4">
+<div class="col-lg-5">
+<div class="eyebrow">Live Air Quality Dashboard</div>
+<h1>Air Quality <span style="color:var(--accent)">Index</span></h1>
+<p>Monitor AQI, pollution risk and atmospheric conditions from one interactive dashboard.</p>
+<div class="stats">
+<div class="glass stat"><small>Current AQI</small><strong>78</strong><span class="good">Moderate</span></div>
+<div class="glass stat"><small>Pollution Risk</small><strong>35%</strong><span class="risk">Weather based</span></div>
+</div>
+</div>
+<div class="col-lg-7"><div class="glass globe-card">
+<div class="earth-wrap"><div class="earth" id="earth"></div><div class="pin"></div><div class="pin-label">📍 Live AQI location</div><div class="aqi-bubble">78</div></div>
+<div class="globe-controls"><button onclick="toggleRotation()" id="rotateBtn">⏸ Pause Rotation</button><button onclick="document.getElementById('earth').style.animationDuration='8s'">⚡ Fast</button><button onclick="document.getElementById('earth').style.animationDuration='18s'">🌐 Normal</button></div>
+</div></div>
+</div></section>
+
+<h2 class="section-title">Main Statistics</h2>
+<div class="row g-3">
+<div class="col-md-4"><div class="glass mini-card"><small style="color:var(--muted)">PM2.5</small><h3 class="mt-2">42 µg/m³</h3><div class="bar"><span style="width:62%"></span></div></div></div>
+<div class="col-md-4"><div class="glass mini-card"><small style="color:var(--muted)">Temperature</small><h3 class="mt-2">29°C</h3><div class="bar"><span style="width:54%"></span></div></div></div>
+<div class="col-md-4"><div class="glass mini-card"><small style="color:var(--muted)">Humidity</small><h3 class="mt-2">64%</h3><div class="bar"><span style="width:64%"></span></div></div></div>
+</div>
+<div class="footer-note">Live rotating Earth • Blue theme • Theme switcher available at the top-right</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleThemeMenu(){document.getElementById('themeMenu').classList.toggle('show')}
+function setTheme(t){document.body.classList.remove('sky','deep');if(t)document.body.classList.add(t);document.getElementById('themeMenu').classList.remove('show');localStorage.setItem('aqi-theme',t)}
+const saved=localStorage.getItem('aqi-theme');if(saved)setTheme(saved);
+let rotating=true;function toggleRotation(){const e=document.getElementById('earth'),b=document.getElementById('rotateBtn');rotating=!rotating;e.style.animationPlayState=rotating?'running':'paused';b.textContent=rotating?'⏸ Pause Rotation':'▶ Resume Rotation'}
+document.addEventListener('click',e=>{if(!e.target.closest('.theme-box'))document.getElementById('themeMenu').classList.remove('show')});
+</script>
+</body></html>

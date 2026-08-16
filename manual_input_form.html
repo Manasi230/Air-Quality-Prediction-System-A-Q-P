@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Air Quality Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body { background: #eef4f7; }
+        .main-card { border: 0; border-radius: 18px; }
+        .live-card { background: #f8fdff; border: 1px solid #cfe8f3; }
+        .form-label { font-weight: 600; }
+        .live-field { background: #eaf7ee !important; font-weight: 600; }
+        .readonly-note { font-size: 13px; color: #198754; }
+        .table thead th { background: #0d6efd; color: white; text-align: center; }
+        .table tbody td { text-align: center; }
+        .status { min-height: 25px; }
+    </style>
+</head>
+
+<body>
+<div class="container my-5">
+    <div class="card main-card shadow-lg p-4 p-md-5">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="text-primary mb-1">🌍 Air Quality Prediction System</h2>
+                <div class="text-muted">Live weather & air-pollution data</div>
+            </div>
+            <a href="{% url 'home' %}" class="btn btn-outline-primary">Home</a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-danger mt-3">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" id="predictionForm" class="mt-4">
+            {% csrf_token %}
+
+            <!-- CITY -->
+            <div class="card live-card p-4 mb-4">
+                <h4 class="text-primary">📍 Select City</h4>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">City</label>
+                        <select name="city" id="city" class="form-select form-select-lg" required>
+                            <option value="">-- Select City --</option>
+                            {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div id="liveStatus" class="status text-muted">
+                            Select a city. Live data will load automatically.
+                        </div>
+                        <small class="readonly-note">
+                            🔄 Temperature, humidity and pollutant values come from the live API.
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DATE -->
+            <div class="row g-3 mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" id="dateField"
+                           class="form-control" value="{{ today }}" max="{{ today }}" required>
+                </div>
+            </div>
+
+            <!-- LIVE WEATHER -->
+            <div class="card live-card p-4 mt-4">
+                <h4 class="text-primary">🌦 Live Weather Data</h4>
+                <p class="text-muted mb-3">These fields are automatically filled from the selected city.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Temperature (°C)</label>
+                        <input type="number" step="0.01" name="temp" id="temp"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Humidity (%)</label>
+                        <input type="number" step="0.01" name="hum" id="hum"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Feels Like (°C)</label>
+                        <input type="text" id="feelsLike" class="form-control live-field" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Weather</label>
+                        <input type="text" id="weatherDesc" class="form-control live-field" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Wind Speed (m/s)</label>
+                        <input type="text" id="windSpeed" class="form-control live-field" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Pressure (hPa)</label>
+                        <input type="text" id="pressure" class="form-control live-field" readonly>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LIVE POLLUTION -->
+            <div class="card live-card p-4 mt-4">
+                <h4 class="text-primary">🫁 Live Air Pollution Data</h4>
+                <p class="text-muted mb-3">
+                    These pollutant values are also filled automatically for the selected city.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">PM2.5 (µg/m³)</label>
+                        <input type="number" step="0.01" name="pm25" id="pm25"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">PM10 (µg/m³)</label>
+                        <input type="number" step="0.01" name="pm10" id="pm10"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">CO (µg/m³)</label>
+                        <input type="number" step="0.01" name="co" id="co"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">NO₂ (µg/m³)</label>
+                        <input type="number" step="0.01" name="no2" id="no2"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">SO₂ (µg/m³)</label>
+                        <input type="number" step="0.01" name="so2" id="so2"
+                               class="form-control live-field" readonly required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">O₃ (µg/m³)</label>
+                        <input type="number" step="0.01" name="o3" id="o3"
+                               class="form-control live-field" readonly required>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <small id="lastUpdated" class="text-muted"></small>
+                </div>
+            </div>
+
+            <!-- OPTIONAL SMS -->
+            <div class="card p-4 mt-4">
+                <h5 class="text-primary">📱 Optional AQI Alert SMS</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Mobile Number</label>
+                        <input type="text" name="mobile" class="form-control"
+                               placeholder="10 digit Indian mobile number (optional)">
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" id="predictBtn" class="btn btn-primary btn-lg px-5" disabled>
+                    🔮 Predict AQI
+                </button>
+
+                <a href="{% url 'search_air_quality' %}"
+                   class="btn btn-outline-primary btn-lg ms-2">
+                    Search AQI
+                </a>
+            </div>
+        </form>
+
+        <!-- RANGES -->
+        <div class="mt-5">
+            <h4 class="text-primary">Air Pollutants Reference Range</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                    <tr>
+                        <th>Pollutant</th><th>Unit</th><th>Good</th><th>Moderate</th><th>Unhealthy</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>PM2.5</td><td>µg/m³</td><td>0–30</td><td>31–90</td><td>91+</td></tr>
+                    <tr><td>PM10</td><td>µg/m³</td><td>0–50</td><td>51–150</td><td>151+</td></tr>
+                    <tr><td>CO</td><td>µg/m³</td><td>0–10000</td><td>10001–35000</td><td>35000+</td></tr>
+                    <tr><td>NO₂</td><td>µg/m³</td><td>0–40</td><td>41–100</td><td>100+</td></tr>
+                    <tr><td>SO₂</td><td>µg/m³</td><td>0–40</td><td>41–80</td><td>80+</td></tr>
+                    <tr><td>O₃</td><td>µg/m³</td><td>0–100</td><td>101–180</td><td>180+</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const citySelect = document.getElementById("city");
+const liveStatus = document.getElementById("liveStatus");
+const predictBtn = document.getElementById("predictBtn");
+
+const fields = {
+    temp: document.getElementById("temp"),
+    hum: document.getElementById("hum"),
+    pm25: document.getElementById("pm25"),
+    pm10: document.getElementById("pm10"),
+    co: document.getElementById("co"),
+    no2: document.getElementById("no2"),
+    so2: document.getElementById("so2"),
+    o3: document.getElementById("o3"),
+    feelsLike: document.getElementById("feelsLike"),
+    weatherDesc: document.getElementById("weatherDesc"),
+    windSpeed: document.getElementById("windSpeed"),
+    pressure: document.getElementById("pressure")
+};
+
+function clearLiveData() {
+    Object.values(fields).forEach(field => field.value = "");
+    predictBtn.disabled = true;
+    document.getElementById("lastUpdated").textContent = "";
+}
+
+async function loadLiveData() {
+    const city = citySelect.value;
+
+    clearLiveData();
+
+    if (!city) {
+        liveStatus.textContent = "Select a city. Live data will load automatically.";
+        liveStatus.className = "status text-muted";
+        return;
+    }
+
+    liveStatus.textContent = "⏳ Fetching live data...";
+    liveStatus.className = "status text-primary fw-semibold";
+
+    try {
+        const response = await fetch(
+            "{% url 'live_weather' %}?city=" + encodeURIComponent(city),
+            {headers: {"X-Requested-With": "XMLHttpRequest"}}
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+            throw new Error(data.message || "Unable to fetch live data.");
+        }
+
+        fields.temp.value = data.temperature ?? "";
+        fields.hum.value = data.humidity ?? "";
+        fields.pm25.value = data.pm25 ?? "";
+        fields.pm10.value = data.pm10 ?? "";
+        fields.co.value = data.co ?? "";
+        fields.no2.value = data.no2 ?? "";
+        fields.so2.value = data.so2 ?? "";
+        fields.o3.value = data.o3 ?? "";
+
+        fields.feelsLike.value = data.feels_like ?? "";
+        fields.weatherDesc.value = data.description ?? "";
+        fields.windSpeed.value = data.wind_speed ?? "";
+        fields.pressure.value = data.pressure ?? "";
+
+        const requiredValues = [
+            data.temperature, data.humidity,
+            data.pm25, data.pm10, data.co,
+            data.no2, data.so2, data.o3
+        ];
+
+        if (requiredValues.some(v => v === null || v === undefined)) {
+            throw new Error("The live API did not return all required values.");
+        }
+
+        liveStatus.textContent =
+            "✅ Live data loaded: " + data.city + ", " + data.country;
+        liveStatus.className = "status text-success fw-semibold";
+
+        document.getElementById("lastUpdated").textContent =
+            "Last fetched: " + data.api_time;
+
+        predictBtn.disabled = false;
+
+    } catch (error) {
+        clearLiveData();
+        liveStatus.textContent = "❌ " + error.message;
+        liveStatus.className = "status text-danger fw-semibold";
+    }
+}
+
+citySelect.addEventListener("change", loadLiveData);
+
+document.getElementById("predictionForm").addEventListener("submit", function(event) {
+    if (predictBtn.disabled) {
+        event.preventDefault();
+        alert("Please select a city and wait for live data to load.");
+    }
+});
+</script>
+</body>
+</html>

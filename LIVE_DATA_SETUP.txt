@@ -1,0 +1,32 @@
+LIVE CITY WEATHER + AIR POLLUTION SETUP
+=========================================
+
+1. Open this folder in PyCharm:
+   Air-Quality-Prediction-Python-ML/airquality_project/
+
+2. Install packages:
+   pip install -r requirements.txt
+
+3. Make sure .env contains a VALID OpenWeather API key:
+   WEATHER_API_KEY=your_openweather_api_key
+
+   The project uses:
+   - /data/2.5/weather for live temperature/humidity/weather
+   - /data/2.5/air_pollution for live PM2.5, PM10, CO, NO2, SO2 and O3
+
+4. Run:
+   python manage.py migrate
+   python manage.py runserver
+
+5. Open:
+   http://127.0.0.1:8000/
+
+6. Login -> Prediction -> select City.
+   The page automatically fetches LIVE values. Temperature, humidity and
+   pollutant fields are readonly; they are not manually typed.
+
+IMPORTANT:
+- If OpenWeather returns 401 Invalid API key, the code is working but the
+  WEATHER_API_KEY is invalid/expired. Replace it with a valid key.
+- Do not share API/Twilio/OpenAI keys publicly. Rotate any credentials that
+  were exposed during development.
